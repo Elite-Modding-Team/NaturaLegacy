@@ -3,6 +3,7 @@ package com.progwml6.natura.world.worldgen.trees;
 import com.progwml6.natura.nether.NaturaNether;
 import java.util.Random;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -26,13 +27,17 @@ public class BaseTreeGenerator implements IWorldGenerator
     protected boolean isReplaceable(World world, BlockPos pos)
     {
         IBlockState state = world.getBlockState(pos);
-        return state.getBlock().canBeReplacedByLeaves(state, world, pos) || state.getBlock().isReplaceable(world, pos) || state.getMaterial() == Material.PLANTS;
+        Material material = state.getMaterial();
+        if (material.isLiquid() || !material.isSolid()) return false;
+        Block block = state.getBlock();
+        return block.canBeReplacedByLeaves(state, world, pos) || block.isReplaceable(world, pos) || material == Material.PLANTS;
     }
 
     protected boolean isReplaceableNether(World world, BlockPos pos)
     {
         IBlockState state = world.getBlockState(pos);
-        return isReplaceable(world, pos) && state.getBlock() != Blocks.NETHERRACK && state.getBlock() != Blocks.SOUL_SAND && state.getBlock() != NaturaNether.netherTaintedSoil;
+        Block block = state.getBlock();
+        return isReplaceable(world, pos) && block != Blocks.NETHERRACK && block != Blocks.SOUL_SAND && block != NaturaNether.netherTaintedSoil;
     }
 
     protected void setBlockAndMetadata(World world, BlockPos pos, IBlockState stateNew)
