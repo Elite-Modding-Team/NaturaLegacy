@@ -156,7 +156,7 @@ public class FusewoodTreeGenerator extends BaseTreeGenerator
                 {
                     if (j >= 0 && j < 256)
                     {
-                        if (isReplaceableNether(worldIn, mutableblockpos.setPos(l, j, i1)))
+                        if (!isReplaceableNether(worldIn, mutableblockpos.setPos(l, j, i1)))
                         {
                             flag = false;
                         }

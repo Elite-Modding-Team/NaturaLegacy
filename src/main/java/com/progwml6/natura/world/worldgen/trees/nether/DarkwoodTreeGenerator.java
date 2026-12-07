@@ -171,7 +171,7 @@ public class DarkwoodTreeGenerator extends BaseTreeGenerator
                     {
                         pos.setPos(x, y, z);
 
-                        if (isReplaceableNether(worldIn, pos))
+                        if (!isReplaceableNether(worldIn, pos))
                         {
                             canGrowTree = false;
                         }
