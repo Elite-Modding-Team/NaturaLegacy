@@ -28,7 +28,7 @@ public class BaseTreeGenerator implements IWorldGenerator
     {
         IBlockState state = world.getBlockState(pos);
         Material material = state.getMaterial();
-        if (material.isLiquid() || !material.isSolid()) return false;
+        if (material.isLiquid()) return false;
         Block block = state.getBlock();
         return block.canBeReplacedByLeaves(state, world, pos) || block.isReplaceable(world, pos) || material == Material.PLANTS;
     }
