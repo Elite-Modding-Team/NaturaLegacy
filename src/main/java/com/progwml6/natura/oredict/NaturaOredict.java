@@ -176,6 +176,7 @@ public class NaturaOredict extends NaturaPulse {
 
             // Saplings
             oredict(NaturaNether.netherSapling, "treeSapling");
+            oredict(NaturaNether.netherSapling2, "treeSapling");
 
             // Leaves
             oredict(NaturaNether.netherLeaves, "treeLeaves");
