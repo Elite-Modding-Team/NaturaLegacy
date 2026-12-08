@@ -37,6 +37,8 @@ public class CloudsGenerator implements IWorldGenerator
     }
 
     public void generateCloud(Random random, World world, BlockPos pos) {
+        if (pos.getY() > world.getHeight() || pos.getY() > world.getActualHeight()) return;
+
         if (Config.generateLegacyClouds)
         {
             generateLegacyCloud(random, world, pos);

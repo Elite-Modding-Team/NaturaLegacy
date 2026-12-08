@@ -320,11 +320,11 @@ public final class Config
 
     public static int sulfurSpawnRarity = 1;
     public static int sulfurSpawnHeight = 60;
-    public static int sulfurSpawnRange = 1024;
+    public static int sulfurSpawnRange = 128;
 
     public static int ashSpawnRarity = 1;
     public static int ashSpawnHeight = 60;
-    public static int ashSpawnRange = 1024;
+    public static int ashSpawnRange = 128;
     // Clouds End
 
     // Retrogen Start
