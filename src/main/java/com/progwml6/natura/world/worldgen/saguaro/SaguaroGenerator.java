@@ -36,7 +36,24 @@ public class SaguaroGenerator implements IWorldGenerator
     {
     }
 
+    // The generator is shared and keeps per-tree state, but neighbor chunk population can call it again while it runs
+    private boolean generating;
+
     public void generateSaguaro(Random random, World worldIn, BlockPos position)
+    {
+        if (this.generating) return;
+        this.generating = true;
+        try
+        {
+            this.generateSaguaroUnguarded(random, worldIn, position);
+        }
+        finally
+        {
+            this.generating = false;
+        }
+    }
+
+    private void generateSaguaroUnguarded(Random random, World worldIn, BlockPos position)
     {
         this.world = worldIn;
 

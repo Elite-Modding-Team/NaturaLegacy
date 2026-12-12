@@ -3,6 +3,7 @@ package com.progwml6.natura.world.worldgen.clouds;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.IChunkGenerator;
@@ -18,6 +19,8 @@ public class CloudsGenerator implements IWorldGenerator
     public final IBlockState cloud;
 
     public final boolean flatCloud;
+
+    private int areaMinX, areaMinZ;
 
     public CloudsGenerator(int cloudSize, IBlockState cloud, boolean flatCloud)
     {
@@ -38,6 +41,10 @@ public class CloudsGenerator implements IWorldGenerator
 
     public void generateCloud(Random random, World world, BlockPos pos) {
         if (pos.getY() > world.getHeight() || pos.getY() > world.getActualHeight()) return;
+
+        // Callers spawn clouds at chunk origin + 8..23, so this is the populated 2x2 chunk area that is safe to write to
+        this.areaMinX = ((pos.getX() - 8) >> 4) << 4;
+        this.areaMinZ = ((pos.getZ() - 8) >> 4) << 4;
 
         if (Config.generateLegacyClouds)
         {
@@ -62,7 +69,9 @@ public class CloudsGenerator implements IWorldGenerator
                 radiusY = 1;
             }
 
-            generateCloud(world, pos.add(xOff, yOff, zOff), radiusX, radiusY, radiusZ);
+            int centerX = MathHelper.clamp(pos.getX() + xOff, this.areaMinX + radiusX, this.areaMinX + 31 - radiusX);
+            int centerZ = MathHelper.clamp(pos.getZ() + zOff, this.areaMinZ + radiusZ, this.areaMinZ + 31 - radiusZ);
+            generateCloud(world, new BlockPos(centerX, pos.getY() + yOff, centerZ), radiusX, radiusY, radiusZ);
         }
     }
 
@@ -90,6 +99,11 @@ public class CloudsGenerator implements IWorldGenerator
         }
     }
 
+    private boolean isInPopulationArea(int x, int z)
+    {
+        return x >= this.areaMinX && x <= this.areaMinX + 31 && z >= this.areaMinZ && z <= this.areaMinZ + 31;
+    }
+
     public void generateLegacyCloud(Random random, World world, BlockPos pos)
     {
         int x = pos.getX();
@@ -114,7 +128,7 @@ public class CloudsGenerator implements IWorldGenerator
                     for (int zIter = z; zIter < z + random.nextInt(4) + 3 * (flatCloud ? 3 : 1); zIter++)
                     {
                         blockPos.setPos(xIter, yIter, zIter);
-                        if (world.isAirBlock(blockPos) && Math.abs(xIter - x) + Math.abs(yIter - y) + Math.abs(zIter - z) < 4 * (flatCloud ? 3 : 1) + random.nextInt(2))
+                        if (isInPopulationArea(xIter, zIter) && world.isAirBlock(blockPos) && Math.abs(xIter - x) + Math.abs(yIter - y) + Math.abs(zIter - z) < 4 * (flatCloud ? 3 : 1) + random.nextInt(2))
                         {
                             world.setBlockState(blockPos, cloud, 2);
                         }

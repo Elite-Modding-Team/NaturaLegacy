@@ -1,5 +1,7 @@
 package com.progwml6.natura.entities;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 
 import org.apache.logging.log4j.Logger;
@@ -77,10 +79,10 @@ public class NaturaEntities extends NaturaPulse
     @Subscribe
     public void postInit(FMLPostInitializationEvent event)
     {
-        //TODO add way to exclude some of these
-        Set<Biome> biomeList = BiomeDictionary.getBiomes(BiomeDictionary.Type.NETHER);
-
-        Biome[] biomes = biomeList.toArray(new Biome[biomeList.size()]);
+        Set<String> blacklist = new HashSet<>(Arrays.asList(Config.netherMobBiomeBlacklist));
+        Biome[] biomes = BiomeDictionary.getBiomes(BiomeDictionary.Type.NETHER).stream()
+                .filter(biome -> biome.getRegistryName() == null || !blacklist.contains(biome.getRegistryName().toString()))
+                .toArray(Biome[]::new);
 
         EntityRegistry.addSpawn(EntityImp.class, Config.impWeight, Config.impSpawnMinimum, Config.impSpawnMaximum, EnumCreatureType.CREATURE, biomes);
 

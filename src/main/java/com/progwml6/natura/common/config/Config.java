@@ -1,12 +1,19 @@
 package com.progwml6.natura.common.config;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.apache.logging.log4j.Logger;
 
+import com.progwml6.natura.Natura;
 import com.progwml6.natura.library.Util;
 
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
+import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import slimeknights.mantle.pulsar.config.ForgeCFG;
 
 public final class Config
@@ -35,6 +42,73 @@ public final class Config
         configFile.load();
 
         syncConfig();
+
+        configFile.getCategory(ENTITIES).setRequiresMcRestart(true);
+        for (Property property : configFile.getCategory(ENTITIES).values())
+        {
+            property.setRequiresMcRestart(true);
+        }
+        for (String key : new String[] { "Enable Clouds", "Enable stick variants", "Enable wheat to flour recipe", "Enable Weakness instead of Poison in foods (Blightberry and Potash Apple)" })
+        {
+            configFile.getCategory(ENABLE_DISABLE).get(key).setRequiresMcRestart(true);
+        }
+
+        shortenGuiLabels();
+
+        MinecraftForge.EVENT_BUS.register(instance);
+    }
+
+    private static final Map<String, String> SHORT_LABELS = new HashMap<>();
+
+    static
+    {
+        SHORT_LABELS.put("Enable Bloodwood Leaves having a chance to drop Redstone Dust when using a tool with Fortune III", "Bloodwood Leaves Drop Redstone");
+        SHORT_LABELS.put("Enable Weakness instead of Poison in foods (Blightberry and Potash Apple)", "Weakness Instead of Poison");
+        SHORT_LABELS.put("Obelisks let players respawn in the Nether", "Nether Obelisk Respawning");
+        SHORT_LABELS.put("Should Nitro Creepers explode while moderate fall damage is taken?", "Nitro Creeper Fall Explosion");
+        SHORT_LABELS.put("Should Nitro Creepers instantly explode while charged?", "Nitro Creeper Charged Explosion");
+        SHORT_LABELS.put("Minimum Baby Heatscar Spiders on Heatscar Spider Death", "Min Babies on Spider Death");
+        SHORT_LABELS.put("Maximum Baby Heatscar Spiders on Heatscar Spider Death", "Max Babies on Spider Death");
+        SHORT_LABELS.put("Should Imps have more color variants?", "Imp Color Variants");
+        SHORT_LABELS.put("Overworld World Generation Dimension Whitelist", "Overworld Dimension Whitelist");
+        SHORT_LABELS.put("Nether World Generation Dimension Whitelist", "Nether Dimension Whitelist");
+    }
+
+    // Property names carry defaults and hints, which make the config GUI labels too wide to fit the screen
+    private static void shortenGuiLabels()
+    {
+        for (String categoryName : configFile.getCategoryNames())
+        {
+            for (Property property : configFile.getCategory(categoryName).values())
+            {
+                String label = property.getName().replaceAll(" \\[default: [^]]*]", "");
+                String shortLabel = SHORT_LABELS.get(label);
+                if (shortLabel != null)
+                {
+                    String comment = property.getComment();
+                    property.setComment(comment == null || comment.isEmpty() ? label : comment);
+                    label = shortLabel;
+                }
+                label = label.replace("Minimum ", "Min ").replace("Maximum ", "Max ");
+                int hint = label.indexOf(" (");
+                if (hint > 0 && label.endsWith(")"))
+                {
+                    String comment = property.getComment();
+                    property.setComment(comment == null || comment.isEmpty() ? label.substring(hint + 1) : comment);
+                    label = label.substring(0, hint);
+                }
+                property.setLanguageKey(label);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event)
+    {
+        if (event.getModID().equals(Natura.modID))
+        {
+            syncConfig();
+        }
     }
 
     public static boolean syncConfig()
@@ -94,6 +168,8 @@ public final class Config
         nitroCreeperWeight = configFile.get(ENTITIES, "Nitro Creeper Spawn Weight [default: 8]", nitroCreeperWeight).getInt(nitroCreeperWeight);
         if (nitroCreeperWeight < 0) nitroCreeperWeight = 0;
         
+        netherMobBiomeBlacklist = configFile.get(ENTITIES, "Nether Mob Spawn Biome Blacklist (biome registry names, e.g. minecraft:hell)", netherMobBiomeBlacklist).getStringList();
+
         // Entities End
 
         canRespawnInNether = configFile.get(ENABLE_DISABLE, "Obelisks let players respawn in the Nether", canRespawnInNether).getBoolean(canRespawnInNether);
@@ -352,6 +428,7 @@ public final class Config
     public static int nitroCreeperSpawnMaximum = 6;
     public static int nitroCreeperSpawnMinimum = 4;
     public static int nitroCreeperWeight = 8;
+    public static String[] netherMobBiomeBlacklist = new String[0];
     // Entites End
 
     public static int seaLevel = 64;
