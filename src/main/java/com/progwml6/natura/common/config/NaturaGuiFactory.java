@@ -3,6 +3,7 @@ package com.progwml6.natura.common.config;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -50,12 +51,12 @@ public class NaturaGuiFactory implements IModGuiFactory
         Map<String, List<IConfigElement>> groups = new LinkedHashMap<>();
         for (Property property : category.getOrderedValues())
         {
-            groups.computeIfAbsent(getGroup(category.getName(), property.getName()), k -> new ArrayList<>()).add(new ConfigElement(property));
+            groups.computeIfAbsent(getGroup(category.getName(), property.getName()), k -> new ArrayList<>()).add(new LabeledConfigElement(property));
         }
 
-        if (groups.size() <= 1)
+        if (groups.size() == 1)
         {
-            return new ConfigElement(category);
+            return new DummyCategoryElement(category.getName(), category.getLanguagekey(), groups.values().iterator().next());
         }
 
         List<IConfigElement> children = new ArrayList<>();
@@ -74,26 +75,44 @@ public class NaturaGuiFactory implements IModGuiFactory
 
     private static String getGroup(String category, String name)
     {
-        switch (category)
+        switch (category.toLowerCase(Locale.ROOT))
         {
-            case "ENABLE-DISABLE":
+            case "enable-disable":
                 if (name.contains("Cloud")) return "Clouds";
                 if (name.endsWith("Bushes")) return "Berry Bushes";
                 if (name.contains("Tree") || name.contains("Saguaro")) return "Trees";
                 if (name.contains("Glowshroom") || name.contains("Crops") || name.contains("Bluebell") || name.contains("Thornvines") || name.contains("seeds")) return "Plants";
                 return OTHER;
-            case "Worldgen":
+            case "worldgen":
                 if (name.contains(" Tree ") || name.contains("Saguaro")) return "Trees";
                 if (name.contains("berry")) return "Berry Bushes";
                 if (name.contains("Cloud")) return "Clouds";
                 return OTHER;
-            case "Entities":
+            case "entities":
                 if (name.contains("Heatscar")) return "Heatscar Spiders";
                 if (name.contains("Imp")) return "Imps";
                 if (name.contains("Nitro")) return "Nitro Creepers";
                 return OTHER;
             default:
                 return OTHER;
+        }
+    }
+
+    // GuiConfig only shows the language key when it has a translation, so the short label is given as the name instead
+    private static class LabeledConfigElement extends ConfigElement
+    {
+        private final Property property;
+
+        LabeledConfigElement(Property property)
+        {
+            super(property);
+            this.property = property;
+        }
+
+        @Override
+        public String getName()
+        {
+            return property.getLanguageKey();
         }
     }
 
