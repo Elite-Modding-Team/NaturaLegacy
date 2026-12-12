@@ -605,6 +605,7 @@ itemGroup.natura.tab=Natura Legacy
 
 msg.natura.respawn_obelisk.activate=Obelisk activated. Spawn point has been set!
 msg.natura.respawn_obelisk.deactivate=Obelisk deactivated. Spawn point has been reset!
+msg.natura.respawn_obelisk.obstructed=Obelisk is obstructed. There is no safe space to respawn!
 
 ###############
 #    HWYLA    #

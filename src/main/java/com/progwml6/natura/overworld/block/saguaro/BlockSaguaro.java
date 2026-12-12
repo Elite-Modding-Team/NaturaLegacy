@@ -49,35 +49,11 @@ public class BlockSaguaro extends Block implements IPlantable
     public static final PropertyBool DOWN = PropertyBool.create("down");
 
     public static final AxisAlignedBB BASE_AABB = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 0.875D, 0.875D);
-    public static final AxisAlignedBB NORMAL_BOUNDING_BOX = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 0.875D, 0.875D);
-    public static final AxisAlignedBB UP_BOUNDING_BOX = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 1.0D, 0.875D);
-
-    // TODO: Redo bounding boxes
-    /*protected static final AxisAlignedBB[] BOUNDING_BOXES = new AxisAlignedBB[] {
-            new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 0.875D, 0.875D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.375D, 0.625D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.375D, 0.625D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.375D, 0.625D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.0D, 0.625D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.0D, 0.625D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.625D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.625D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.375D, 1.0D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.375D, 1.0D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.375D, 1.0D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.375D, 1.0D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.0D, 1.0D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.375D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.625D),
-            new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D)
-    };
-    public static final AxisAlignedBB BASE_AABB = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 0.875D, 0.875D);
-    public static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(0.375D, 0.0D, 0.625D, 0.625D, 1.5D, 1.0D);
-    public static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.375D, 0.375D, 1.5D, 0.625D);
-    public static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(0.375D, 0.0D, 0.0D, 0.625D, 1.5D, 0.375D);
-    public static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0.625D, 0.0D, 0.375D, 1.0D, 1.5D, 0.625D);
-    public static final AxisAlignedBB UP_AABB = new AxisAlignedBB(0.625D, 0.0D, 0.375D, 1.0D, 1.5D, 0.625D);
-    public static final AxisAlignedBB DOWN_AABB = new AxisAlignedBB(0.625D, 0.0D, 0.375D, 1.0D, 1.5D, 0.625D);*/
+    public static final AxisAlignedBB UP_AABB = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 1.0D, 0.875D);
+    public static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(0.25D, 0.25D, 0.0D, 0.75D, 0.75D, 0.125D);
+    public static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0.875D, 0.25D, 0.25D, 1.0D, 0.75D, 0.75D);
+    public static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(0.25D, 0.25D, 0.875D, 0.75D, 0.75D, 1.0D);
+    public static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(0.0D, 0.25D, 0.25D, 0.125D, 0.75D, 0.75D);
     //@formatter:on
 
     public BlockSaguaro()
@@ -100,96 +76,57 @@ public class BlockSaguaro extends Block implements IPlantable
             state = state.getActualState(worldIn, pos);
         }
 
-        addCollisionBoxToList(pos, entityBox, collidingBoxes, BASE_AABB);
+        addCollisionBoxToList(pos, entityBox, collidingBoxes, state.getValue(UP) ? UP_AABB : BASE_AABB);
 
-        // TODO: Redo bounding boxes
-        /*
-        if (state.getValue(NORTH).booleanValue())
+        if (state.getValue(NORTH))
         {
             addCollisionBoxToList(pos, entityBox, collidingBoxes, NORTH_AABB);
         }
 
-        if (state.getValue(EAST).booleanValue())
+        if (state.getValue(EAST))
         {
             addCollisionBoxToList(pos, entityBox, collidingBoxes, EAST_AABB);
         }
 
-        if (state.getValue(SOUTH).booleanValue())
+        if (state.getValue(SOUTH))
         {
             addCollisionBoxToList(pos, entityBox, collidingBoxes, SOUTH_AABB);
         }
 
-        if (state.getValue(WEST).booleanValue())
+        if (state.getValue(WEST))
         {
             addCollisionBoxToList(pos, entityBox, collidingBoxes, WEST_AABB);
         }
-
-        if (state.getValue(UP).booleanValue())
-        {
-            addCollisionBoxToList(pos, entityBox, collidingBoxes, UP_AABB);
-        }
-
-        if (state.getValue(DOWN).booleanValue())
-        {
-            addCollisionBoxToList(pos, entityBox, collidingBoxes, DOWN_AABB);
-        }*/
     }
 
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
     {
         state = this.getActualState(state, source, pos);
+        AxisAlignedBB box = state.getValue(UP) ? UP_AABB : BASE_AABB;
 
-        if (state.getValue(UP).booleanValue())
+        if (state.getValue(NORTH))
         {
-            return UP_BOUNDING_BOX;
-        }
-        else
-        {
-            return NORMAL_BOUNDING_BOX;
+            box = box.union(NORTH_AABB);
         }
 
-        // TODO: Redo bounding boxes
-        //state = this.getActualState(state, source, pos);
-        //return BOUNDING_BOXES[getBoundingBoxIdx(state)];
+        if (state.getValue(EAST))
+        {
+            box = box.union(EAST_AABB);
+        }
+
+        if (state.getValue(SOUTH))
+        {
+            box = box.union(SOUTH_AABB);
+        }
+
+        if (state.getValue(WEST))
+        {
+            box = box.union(WEST_AABB);
+        }
+
+        return box;
     }
-
-    // TODO: Redo bounding boxes
-    /**
-     * Returns the correct index into boundingBoxes, based on what the cactus is connected to.
-     */
-    /*
-    private static int getBoundingBoxIdx(IBlockState state)
-    {
-        int i = 0;
-
-        if (state.getValue(NORTH).booleanValue())
-        {
-            i |= 1 << EnumFacing.NORTH.getHorizontalIndex();
-        }
-
-        if (state.getValue(EAST).booleanValue())
-        {
-            i |= 1 << EnumFacing.EAST.getHorizontalIndex();
-        }
-
-        if (state.getValue(SOUTH).booleanValue())
-        {
-            i |= 1 << EnumFacing.SOUTH.getHorizontalIndex();
-        }
-
-        if (state.getValue(WEST).booleanValue())
-        {
-            i |= 1 << EnumFacing.WEST.getHorizontalIndex();
-        }
-
-        if (state.getValue(UP).booleanValue())
-        {
-            i |= 1 << 4; // TEMP FIX FOR UP
-        }
-
-        return i;
-    }*/
 
     /**
      * Used to determine ambient occlusion and culling when rebuilding chunks for render

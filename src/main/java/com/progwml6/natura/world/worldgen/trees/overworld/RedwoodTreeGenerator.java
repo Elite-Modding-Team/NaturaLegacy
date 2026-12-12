@@ -307,10 +307,35 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
 
         for (int iter = 0; iter < 3; iter++)
         {
-            this.basePos = new BlockPos((xPos + random.nextInt(21)) - 10, yPos, (zPos + random.nextInt(21)) - 10);
-            this.generateLeafNodeList();
-            this.generateLeaves();
-            this.generateLeafNodeBases();
+            this.growBranchCluster(pos, new BlockPos((xPos + random.nextInt(21)) - 10, yPos, (zPos + random.nextInt(21)) - 10));
+        }
+    }
+
+    // Clusters are placed away from the trunk, so without a limb back to it their leaves float in the air
+    private void growBranchCluster(BlockPos trunkCenter, BlockPos clusterBase)
+    {
+        this.basePos = clusterBase;
+        this.generateLeafNodeList();
+        this.generateLeaves();
+
+        int spineTop = clusterBase.getY();
+        for (FoliageCoordinates foliage : this.foliageCoords)
+        {
+            spineTop = Math.max(spineTop, foliage.getBranchBase());
+            BlockPos branchBase = new BlockPos(clusterBase.getX(), foliage.getBranchBase(), clusterBase.getZ());
+            if (!branchBase.equals(foliage))
+            {
+                this.limb(branchBase, foliage, this.bark);
+            }
+        }
+
+        if (spineTop > clusterBase.getY())
+        {
+            this.limb(clusterBase, new BlockPos(clusterBase.getX(), spineTop, clusterBase.getZ()), this.bark);
+        }
+        if (!clusterBase.equals(trunkCenter))
+        {
+            this.limb(trunkCenter, clusterBase, this.bark);
         }
     }
 
@@ -322,10 +347,7 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
 
         for (int iter = 0; iter < 6; iter++)
         {
-            this.basePos = new BlockPos((xPos + random.nextInt(31)) - 15, yPos, (zPos + random.nextInt(31)) - 15);
-            this.generateLeafNodeList();
-            this.generateLeaves();
-            this.generateLeafNodeBases();
+            this.growBranchCluster(pos, new BlockPos((xPos + random.nextInt(31)) - 15, yPos, (zPos + random.nextInt(31)) - 15));
         }
     }
 
@@ -335,24 +357,14 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
         int yPos = pos.getY();
         int zPos = pos.getZ();
 
-        this.basePos = new BlockPos((xPos + random.nextInt(17)) - 8, yPos, (zPos + random.nextInt(17)) - 8);
-        this.generateLeafNodeList();
-        this.generateLeaves();
-        this.generateLeafNodeBases();
+        this.growBranchCluster(pos, new BlockPos((xPos + random.nextInt(17)) - 8, yPos, (zPos + random.nextInt(17)) - 8));
 
         if (random.nextInt(2) == 0)
         {
-            this.basePos = new BlockPos((xPos + random.nextInt(17)) - 8, yPos, (zPos + random.nextInt(17)) - 8);
-
-            this.generateLeafNodeList();
-            this.generateLeaves();
-            this.generateLeafNodeBases();
+            this.growBranchCluster(pos, new BlockPos((xPos + random.nextInt(17)) - 8, yPos, (zPos + random.nextInt(17)) - 8));
         }
 
-        this.basePos = new BlockPos((xPos + random.nextInt(17)) - 8, yPos, (zPos + random.nextInt(17)) - 8);
-        this.generateLeafNodeList();
-        this.generateLeaves();
-        this.generateLeafNodeBases();
+        this.growBranchCluster(pos, new BlockPos((xPos + random.nextInt(17)) - 8, yPos, (zPos + random.nextInt(17)) - 8));
     }
 
     public void growSmallRoots(World world, BlockPos pos)
@@ -1019,7 +1031,6 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
         }
     }
 
-    //TODO: CHANGE EVERYTHING BELOW.
 
     public void bigRoot3(World world, BlockPos pos)
     {
@@ -2218,7 +2229,6 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
         return k > i && k > j ? k : (Math.max(j, i));
     }
 
-    //TODO: CHANGE EVERYTHING ABOVE.
 
     static class FoliageCoordinates extends BlockPos
     {

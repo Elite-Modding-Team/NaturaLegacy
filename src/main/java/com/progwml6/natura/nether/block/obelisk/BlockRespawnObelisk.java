@@ -3,7 +3,10 @@ package com.progwml6.natura.nether.block.obelisk;
 import java.util.Locale;
 import java.util.Random;
 
+import javax.annotation.Nullable;
+
 import com.progwml6.natura.Natura;
+import com.progwml6.natura.common.config.Config;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
@@ -51,23 +54,64 @@ public class BlockRespawnObelisk extends EnumBlock<BlockRespawnObelisk.ObeliskTy
 
     @Override
     public BlockPos getBedSpawnPosition(IBlockState state, IBlockAccess world, BlockPos pos, EntityPlayer player) {
-        return pos.up();
+        return world instanceof World ? findSafeSpawn((World) world, pos) : pos.up();
     }
 
-    // TODO: The respawn obelisk will still set spawns while in lava or when close to the bedrock roof in the Nether
-    // Placing an obelisk in the Nether and then switching dimensions will also cancel out the newly changed spawn as if the obelisk was deactivated
+    @Nullable
+    private static BlockPos findSafeSpawn(World world, BlockPos pos) {
+        if (hasRoomForPlayer(world, pos.up())) {
+            return pos.up();
+        }
+        for (int dy = 0; dy <= 1; dy++) {
+            for (EnumFacing facing : EnumFacing.HORIZONTALS) {
+                BlockPos candidate = pos.offset(facing).up(dy);
+                if (hasRoomForPlayer(world, candidate)) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasRoomForPlayer(World world, BlockPos feet) {
+        if (feet.getY() < 1 || feet.getY() + 1 >= world.getActualHeight()) {
+            return false;
+        }
+        IBlockState below = world.getBlockState(feet.down());
+        return (below.isTopSolid() || below.getBlock() instanceof BlockRespawnObelisk) && isFreeSpace(world.getBlockState(feet)) && isFreeSpace(world.getBlockState(feet.up()));
+    }
+
+    private static boolean isFreeSpace(IBlockState state) {
+        return !state.getMaterial().isSolid() && !state.getMaterial().isLiquid();
+    }
+
+    private static void clearSpawnIfHere(World world, BlockPos pos, EntityPlayer player) {
+        int dimension = world.provider.getDimension();
+        if (!pos.equals(player.getBedLocation(dimension))) {
+            return;
+        }
+        player.setSpawnChunk(null, false, dimension);
+        if (player.hasSpawnDimension() && player.getSpawnDimension() == dimension) {
+            player.setSpawnDimension(null);
+        }
+    }
+
     @Override
     public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (state.getValue(TYPE) == ObeliskType.INACTIVE && !playerIn.isSneaking()) {
-            Random rand = new Random();
-            rand.setSeed(2 ^ 16 + 2 ^ 8 + (4 * 3 * 271));
-
-            if (playerIn.isSneaking()) {
+            int dimension = worldIn.provider.getDimension();
+            if (dimension == -1 && !Config.canRespawnInNether) {
                 return false;
             }
+            if (findSafeSpawn(worldIn, pos) == null) {
+                if (!worldIn.isRemote) {
+                    playerIn.sendStatusMessage(new TextComponentTranslation("msg.natura.respawn_obelisk.obstructed"), true);
+                }
+                return true;
+            }
 
-            playerIn.setSpawnChunk(pos, false, worldIn.provider.getDimension());
-            playerIn.setSpawnDimension(worldIn.provider.getDimension());
+            playerIn.setSpawnChunk(pos, false, dimension);
+            playerIn.setSpawnDimension(dimension);
 
             if (!worldIn.isRemote) {
                 playerIn.sendStatusMessage(new TextComponentTranslation("msg.natura.respawn_obelisk.activate"), true);
@@ -78,7 +122,7 @@ public class BlockRespawnObelisk extends EnumBlock<BlockRespawnObelisk.ObeliskTy
             worldIn.playSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 0.5F, worldIn.rand.nextFloat() * 0.4F + 0.8F, false);
             return true;
         } else if (state.getValue(TYPE) == ObeliskType.ACTIVE && !playerIn.isSneaking()) {
-            playerIn.setSpawnDimension(null);
+            clearSpawnIfHere(worldIn, pos, playerIn);
 
             if (!worldIn.isRemote) {
                 playerIn.sendStatusMessage(new TextComponentTranslation("msg.natura.respawn_obelisk.deactivate"), true);
@@ -126,10 +170,9 @@ public class BlockRespawnObelisk extends EnumBlock<BlockRespawnObelisk.ObeliskTy
         return 0;
     }
 
-    // TODO: Breaking it while another respawn obelisk is active will void the active one
     @Override
     public void onBlockHarvested(World worldIn, BlockPos pos, IBlockState state, EntityPlayer player) {
-        player.setSpawnDimension(null);
+        clearSpawnIfHere(worldIn, pos, player);
     }
 
     public enum ObeliskType implements IStringSerializable, EnumBlock.IEnumMeta {

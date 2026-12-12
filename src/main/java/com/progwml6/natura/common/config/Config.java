@@ -94,6 +94,8 @@ public final class Config
         nitroCreeperWeight = configFile.get(ENTITIES, "Nitro Creeper Spawn Weight [default: 8]", nitroCreeperWeight).getInt(nitroCreeperWeight);
         if (nitroCreeperWeight < 0) nitroCreeperWeight = 0;
         
+        netherMobBiomeBlacklist = configFile.get(ENTITIES, "Nether Mob Spawn Biome Blacklist (biome registry names, e.g. minecraft:hell)", netherMobBiomeBlacklist).getStringList();
+
         // Entities End
 
         canRespawnInNether = configFile.get(ENABLE_DISABLE, "Obelisks let players respawn in the Nether", canRespawnInNether).getBoolean(canRespawnInNether);
@@ -352,6 +354,7 @@ public final class Config
     public static int nitroCreeperSpawnMaximum = 6;
     public static int nitroCreeperSpawnMinimum = 4;
     public static int nitroCreeperWeight = 8;
+    public static String[] netherMobBiomeBlacklist = new String[0];
     // Entites End
 
     public static int seaLevel = 64;
