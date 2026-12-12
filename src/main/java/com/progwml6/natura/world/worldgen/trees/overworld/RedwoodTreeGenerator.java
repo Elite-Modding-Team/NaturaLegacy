@@ -67,8 +67,25 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
         return ground && transparent;
     }
 
+    // The generator is shared and keeps per-tree state, but neighbor chunk population can call it again while it runs
+    private boolean generating;
+
     @Override
     public void generateTree(Random random, World world, BlockPos pos)
+    {
+        if (this.generating) return;
+        this.generating = true;
+        try
+        {
+            this.generateTreeUnguarded(random, world, pos);
+        }
+        finally
+        {
+            this.generating = false;
+        }
+    }
+
+    private void generateTreeUnguarded(Random random, World world, BlockPos pos)
     {
         BlockPos groundPosition = pos;
 
