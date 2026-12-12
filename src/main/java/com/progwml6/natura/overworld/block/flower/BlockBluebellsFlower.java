@@ -42,7 +42,6 @@ public class BlockBluebellsFlower extends BlockBush
         return Block.EnumOffsetType.XZ;
     }
 
-    @SuppressWarnings("deprecation")
     @Nonnull
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos)

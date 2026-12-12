@@ -12,12 +12,6 @@ public class EntityAITemptItemStack extends EntityAIBase
     /** The entity using this AI that is tempted by the player. */
     private final EntityCreature temptedEntity;
     private final double speed;
-    /** X position of player tempting this mob */
-    private double targetX;
-    /** Y position of player tempting this mob */
-    private double targetY;
-    /** Z position of player tempting this mob */
-    private double targetZ;
     /** The player that is tempting the entity that is using this AI. */
     private EntityPlayer temptingPlayer;
     /**
@@ -83,9 +77,6 @@ public class EntityAITemptItemStack extends EntityAIBase
      */
     public void startExecuting()
     {
-        this.targetX = this.temptingPlayer.posX;
-        this.targetY = this.temptingPlayer.posY;
-        this.targetZ = this.temptingPlayer.posZ;
     }
 
     /**
