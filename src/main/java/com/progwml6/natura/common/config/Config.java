@@ -1,5 +1,8 @@
 package com.progwml6.natura.common.config;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.apache.logging.log4j.Logger;
 
 import com.progwml6.natura.Natura;
@@ -41,6 +44,10 @@ public final class Config
         syncConfig();
 
         configFile.getCategory(ENTITIES).setRequiresMcRestart(true);
+        for (Property property : configFile.getCategory(ENTITIES).values())
+        {
+            property.setRequiresMcRestart(true);
+        }
         for (String key : new String[] { "Enable Clouds", "Enable stick variants", "Enable wheat to flour recipe", "Enable Weakness instead of Poison in foods (Blightberry and Potash Apple)" })
         {
             configFile.getCategory(ENABLE_DISABLE).get(key).setRequiresMcRestart(true);
@@ -51,6 +58,22 @@ public final class Config
         MinecraftForge.EVENT_BUS.register(instance);
     }
 
+    private static final Map<String, String> SHORT_LABELS = new HashMap<>();
+
+    static
+    {
+        SHORT_LABELS.put("Enable Bloodwood Leaves having a chance to drop Redstone Dust when using a tool with Fortune III", "Bloodwood Leaves Drop Redstone");
+        SHORT_LABELS.put("Enable Weakness instead of Poison in foods (Blightberry and Potash Apple)", "Weakness Instead of Poison");
+        SHORT_LABELS.put("Obelisks let players respawn in the Nether", "Nether Obelisk Respawning");
+        SHORT_LABELS.put("Should Nitro Creepers explode while moderate fall damage is taken?", "Nitro Creeper Fall Explosion");
+        SHORT_LABELS.put("Should Nitro Creepers instantly explode while charged?", "Nitro Creeper Charged Explosion");
+        SHORT_LABELS.put("Minimum Baby Heatscar Spiders on Heatscar Spider Death", "Min Babies on Spider Death");
+        SHORT_LABELS.put("Maximum Baby Heatscar Spiders on Heatscar Spider Death", "Max Babies on Spider Death");
+        SHORT_LABELS.put("Should Imps have more color variants?", "Imp Color Variants");
+        SHORT_LABELS.put("Overworld World Generation Dimension Whitelist", "Overworld Dimension Whitelist");
+        SHORT_LABELS.put("Nether World Generation Dimension Whitelist", "Nether Dimension Whitelist");
+    }
+
     // Property names carry defaults and hints, which make the config GUI labels too wide to fit the screen
     private static void shortenGuiLabels()
     {
@@ -59,6 +82,14 @@ public final class Config
             for (Property property : configFile.getCategory(categoryName).values())
             {
                 String label = property.getName().replaceAll(" \\[default: [^]]*]", "");
+                String shortLabel = SHORT_LABELS.get(label);
+                if (shortLabel != null)
+                {
+                    String comment = property.getComment();
+                    property.setComment(comment == null || comment.isEmpty() ? label : comment);
+                    label = shortLabel;
+                }
+                label = label.replace("Minimum ", "Min ").replace("Maximum ", "Max ");
                 int hint = label.indexOf(" (");
                 if (hint > 0 && label.endsWith(")"))
                 {
