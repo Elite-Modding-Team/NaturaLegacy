@@ -85,8 +85,24 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
         }
     }
 
+    // Branch clusters reach far beyond the populated 2x2 chunk area, so worldgen trees are kept inside it
+    private boolean clipToPopulationArea;
+    private int areaMinX, areaMinZ;
+
+    private boolean isInPopulationArea(BlockPos pos)
+    {
+        if (!this.clipToPopulationArea) return true;
+        int x = pos.getX() - this.areaMinX;
+        int z = pos.getZ() - this.areaMinZ;
+        return x >= 0 && x <= 31 && z >= 0 && z <= 31;
+    }
+
     private void generateTreeUnguarded(Random random, World world, BlockPos pos)
     {
+        this.clipToPopulationArea = !this.isSapling;
+        this.areaMinX = ((pos.getX() - 8) >> 4) << 4;
+        this.areaMinZ = ((pos.getZ() - 8) >> 4) << 4;
+
         BlockPos groundPosition = pos;
 
         if (!this.useHeight)
@@ -270,7 +286,7 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
     @Override
     protected void setBlockAndMetadata(World world, BlockPos pos, IBlockState stateNew)
     {
-        if (this.isReplaceable(world, pos))
+        if (this.isInPopulationArea(pos) && this.isReplaceable(world, pos))
         {
             world.setBlockState(pos, stateNew, 2);
         }
@@ -314,6 +330,10 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
     // Clusters are placed away from the trunk, so without a limb back to it their leaves float in the air
     private void growBranchCluster(BlockPos trunkCenter, BlockPos clusterBase)
     {
+        if (this.clipToPopulationArea)
+        {
+            clusterBase = new BlockPos(MathHelper.clamp(clusterBase.getX(), this.areaMinX + 4, this.areaMinX + 27), clusterBase.getY(), MathHelper.clamp(clusterBase.getZ(), this.areaMinZ + 4, this.areaMinZ + 27));
+        }
         this.basePos = clusterBase;
         this.generateLeafNodeList();
         this.generateLeaves();
@@ -2209,7 +2229,7 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
             {
                 BlockPos pos = posOne.add(0.5F + j * f, 0.5F + j * f1, 0.5F + j * f2);
 
-                if (!this.isReplaceable(this.world, pos))
+                if (!this.isInPopulationArea(pos) || !this.isReplaceable(this.world, pos))
                 {
                     return j;
                 }
