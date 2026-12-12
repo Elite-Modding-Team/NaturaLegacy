@@ -46,7 +46,29 @@ public final class Config
             configFile.getCategory(ENABLE_DISABLE).get(key).setRequiresMcRestart(true);
         }
 
+        shortenGuiLabels();
+
         MinecraftForge.EVENT_BUS.register(instance);
+    }
+
+    // Property names carry defaults and hints, which make the config GUI labels too wide to fit the screen
+    private static void shortenGuiLabels()
+    {
+        for (String categoryName : configFile.getCategoryNames())
+        {
+            for (Property property : configFile.getCategory(categoryName).values())
+            {
+                String label = property.getName().replaceAll(" \\[default: [^]]*]", "");
+                int hint = label.indexOf(" (");
+                if (hint > 0 && label.endsWith(")"))
+                {
+                    String comment = property.getComment();
+                    property.setComment(comment == null || comment.isEmpty() ? label.substring(hint + 1) : comment);
+                    label = label.substring(0, hint);
+                }
+                property.setLanguageKey(label);
+            }
+        }
     }
 
     @SubscribeEvent

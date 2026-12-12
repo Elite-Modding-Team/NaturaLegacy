@@ -85,42 +85,22 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
         }
     }
 
-    private static final int MAX_BRANCH_SPREAD = 15;
-    private static final int LEAF_REACH = 9;
-    private static final int MAX_CROWN_REACH = MAX_BRANCH_SPREAD + LEAF_REACH;
+    private static final int MAX_REACH = 24;
 
-    // A full crown is wider than the populated 2x2 chunk area, so worldgen trees shrink it to the chunks already loaded around them
-    private boolean limitCrown;
-    private int trunkX, trunkZ, crownReach;
-
-    private boolean isInPopulationArea(BlockPos pos)
+    // The tree is wider than the populated chunk area; generating every chunk it reaches first keeps that out of the middle of building it
+    private static void loadChunksAround(World world, BlockPos trunk)
     {
-        return !this.limitCrown || Math.abs(pos.getX() - this.trunkX) <= this.crownReach && Math.abs(pos.getZ() - this.trunkZ) <= this.crownReach;
-    }
-
-    private static int findCrownReach(World world, BlockPos trunk, int safeReach)
-    {
-        for (int reach = MAX_CROWN_REACH; reach > safeReach; reach -= 2)
+        for (int chunkX = (trunk.getX() - MAX_REACH) >> 4; chunkX <= (trunk.getX() + MAX_REACH) >> 4; chunkX++)
         {
-            if (world.isAreaLoaded(trunk, reach)) return reach;
+            for (int chunkZ = (trunk.getZ() - MAX_REACH) >> 4; chunkZ <= (trunk.getZ() + MAX_REACH) >> 4; chunkZ++)
+            {
+                world.getChunk(chunkX, chunkZ);
+            }
         }
-        return safeReach;
     }
 
     private void generateTreeUnguarded(Random random, World world, BlockPos pos)
     {
-        this.limitCrown = !this.isSapling;
-        if (this.limitCrown)
-        {
-            int areaMinX = ((pos.getX() - 8) >> 4) << 4;
-            int areaMinZ = ((pos.getZ() - 8) >> 4) << 4;
-            pos = new BlockPos(MathHelper.clamp(pos.getX(), areaMinX + 13, areaMinX + 18), pos.getY(), MathHelper.clamp(pos.getZ(), areaMinZ + 13, areaMinZ + 18));
-            this.trunkX = pos.getX();
-            this.trunkZ = pos.getZ();
-            int safeReach = Math.min(Math.min(this.trunkX - areaMinX, areaMinX + 31 - this.trunkX), Math.min(this.trunkZ - areaMinZ, areaMinZ + 31 - this.trunkZ));
-            this.crownReach = findCrownReach(world, pos, safeReach);
-        }
-
         BlockPos groundPosition = pos;
 
         if (!this.useHeight)
@@ -131,6 +111,11 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
             {
                 return;
             }
+        }
+
+        if (!this.isSapling)
+        {
+            loadChunksAround(world, groundPosition);
         }
 
         int treeHeight = random.nextInt(60) + 80;
@@ -304,7 +289,7 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
     @Override
     protected void setBlockAndMetadata(World world, BlockPos pos, IBlockState stateNew)
     {
-        if (this.isInPopulationArea(pos) && this.isReplaceable(world, pos))
+        if (this.isReplaceable(world, pos))
         {
             world.setBlockState(pos, stateNew, 2);
         }
@@ -348,13 +333,6 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
     // Clusters are placed away from the trunk, so without a limb back to it their leaves float in the air
     private void growBranchCluster(BlockPos trunkCenter, BlockPos clusterBase)
     {
-        if (this.limitCrown)
-        {
-            double scale = Math.min(1.0D, (this.crownReach - LEAF_REACH) / (double) MAX_BRANCH_SPREAD);
-            int dx = (int) Math.round((clusterBase.getX() - trunkCenter.getX()) * scale);
-            int dz = (int) Math.round((clusterBase.getZ() - trunkCenter.getZ()) * scale);
-            clusterBase = new BlockPos(trunkCenter.getX() + dx, clusterBase.getY(), trunkCenter.getZ() + dz);
-        }
         this.basePos = clusterBase;
         this.generateLeafNodeList();
         this.generateLeaves();
@@ -2250,7 +2228,7 @@ public class RedwoodTreeGenerator extends BaseTreeGenerator
             {
                 BlockPos pos = posOne.add(0.5F + j * f, 0.5F + j * f1, 0.5F + j * f2);
 
-                if (!this.isInPopulationArea(pos) || !this.isReplaceable(this.world, pos))
+                if (!this.isReplaceable(this.world, pos))
                 {
                     return j;
                 }
