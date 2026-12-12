@@ -2,11 +2,15 @@ package com.progwml6.natura.common.config;
 
 import org.apache.logging.log4j.Logger;
 
+import com.progwml6.natura.Natura;
 import com.progwml6.natura.library.Util;
 
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
+import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import slimeknights.mantle.pulsar.config.ForgeCFG;
 
 public final class Config
@@ -35,6 +39,23 @@ public final class Config
         configFile.load();
 
         syncConfig();
+
+        configFile.getCategory(ENTITIES).setRequiresMcRestart(true);
+        for (String key : new String[] { "Enable Clouds", "Enable stick variants", "Enable wheat to flour recipe", "Enable Weakness instead of Poison in foods (Blightberry and Potash Apple)" })
+        {
+            configFile.getCategory(ENABLE_DISABLE).get(key).setRequiresMcRestart(true);
+        }
+
+        MinecraftForge.EVENT_BUS.register(instance);
+    }
+
+    @SubscribeEvent
+    public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event)
+    {
+        if (event.getModID().equals(Natura.modID))
+        {
+            syncConfig();
+        }
     }
 
     public static boolean syncConfig()
