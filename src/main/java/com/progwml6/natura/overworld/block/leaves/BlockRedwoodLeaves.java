@@ -43,35 +43,31 @@ public class BlockRedwoodLeaves extends BlockLeavesBase
     @Override
     public void updateTick(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, Random rand)
     {
-        if (!worldIn.isRemote && state.getValue(CHECK_DECAY) && state.getValue(DECAYABLE))
+        int range = 4;
+        // Reading unloaded neighbors would generate new chunks from a random tick
+        if (worldIn.isRemote || !state.getValue(CHECK_DECAY) || !state.getValue(DECAYABLE) || !worldIn.isAreaLoaded(pos, range + 1))
+        {
+            return;
+        }
+
+        MutableBlockPos checkPos = new MutableBlockPos();
+        for (int posX = pos.getX() - range; posX <= pos.getX() + range; posX++)
+        {
+            for (int posY = pos.getY() - range; posY <= pos.getY() + range; posY++)
             {
-                boolean nearbyTree = false;
-                byte range = 4;
-
-                for (int posX = pos.getX() - range; posX <= pos.getX() + range; posX++)
+                for (int posZ = pos.getZ() - range; posZ <= pos.getZ() + range; posZ++)
                 {
-                    for (int posY = pos.getY() - range; posY <= pos.getY() + range; posY++)
+                    IBlockState checkState = worldIn.getBlockState(checkPos.setPos(posX, posY, posZ));
+                    if (checkState.getBlock().canSustainLeaves(checkState, worldIn, checkPos))
                     {
-                        for (int posZ = pos.getZ() - range; posZ <= pos.getZ() + range; posZ++)
-                        {
-                            MutableBlockPos mutableblockpos = new MutableBlockPos();
-
-                            IBlockState iblockstate = worldIn.getBlockState(mutableblockpos.setPos(posX, posY, posZ));
-                            Block block = iblockstate.getBlock();
-
-                            if (block.canSustainLeaves(iblockstate, worldIn, pos.add(posX, posY, posZ)))
-                            {
-                                nearbyTree = true;
-                            }
-                        }
+                        worldIn.setBlockState(pos, state.withProperty(CHECK_DECAY, false), 4);
+                        return;
                     }
                 }
-
-                if (!nearbyTree)
-                {
-                    this.destroy(worldIn, pos);
-                }
             }
+        }
+
+        this.destroy(worldIn, pos);
     }
 
     private void destroy(World worldIn, BlockPos pos)
